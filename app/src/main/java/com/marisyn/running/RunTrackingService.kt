@@ -61,6 +61,7 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
             ACTION_PAUSE -> pauseRun()
             ACTION_RESUME -> resumeRun()
             ACTION_STOP -> stopRun()
+            ACTION_QUERY -> if (running) broadcast() else stopSelf(startId)
         }
         return START_NOT_STICKY
     }
@@ -249,6 +250,7 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
         const val ACTION_UPDATE = "com.marisyn.running.UPDATE"
         const val ACTION_FINISHED = "com.marisyn.running.FINISHED"
         const val ACTION_ERROR = "com.marisyn.running.ERROR"
+        const val ACTION_QUERY = "com.marisyn.running.QUERY"
         private const val CHANNEL_ID = "marisyn_run_tracking"
         private const val NOTIFICATION_ID = 41
     }
