@@ -89,6 +89,7 @@ class MainActivity : Activity() {
         }
         refreshHistory()
         refreshStats()
+        startService(Intent(this, RunTrackingService::class.java).setAction(RunTrackingService.ACTION_QUERY))
         refreshMetrics()
         refreshButtons()
     }
@@ -262,7 +263,8 @@ class MainActivity : Activity() {
         statsContainer.addView(label("${s.count} RUNS COMPLETED", 12f, lime, true))
         statsContainer.addView(label(String.format(Locale.getDefault(), "%.2f km TOTAL DISTANCE", s.totalDistance), 22f, Color.WHITE, true).apply { setPadding(0, dp(5), 0, dp(4)) })
         statsContainer.addView(label("${hours}h ${(s.totalDuration / 60000) % 60}m moving time", 12f, muted))
-        statsContainer.addView(label(if (s.bestPace > 0) "Best average pace (runs 1 km+): ${formatPace(s.bestPace)} min/km" else "Your personal best pace will appear after a run of at least 1 km.", 11f, muted).apply { setPadding(0, dp(7), 0, 0) })
+        statsContainer.addView(label(String.format(Locale.getDefault(), "Longest run: %.2f km", s.longestRun), 11f, Color.WHITE).apply { setPadding(0, dp(7), 0, 0) })
+        statsContainer.addView(label(if (s.bestPace > 0) "Best average pace (runs 1 km+): ${formatPace(s.bestPace)} min/km" else "Your personal best pace will appear after a run of at least 1 km.", 11f, muted).apply { setPadding(0, dp(5), 0, 0) })
     }
 
     private fun durationText(ms: Long): String {
