@@ -105,7 +105,7 @@ class MainActivity : Activity() {
     private fun buildScreen() {
         val scroll = ScrollView(this).apply { setFillViewport(true); isVerticalScrollBarEnabled = false; setBackgroundColor(bg) }
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(22), dp(20), dp(34)) }
-        scroll.addView(root, ScrollView.LayoutParams(-1, -2))
+        scroll.addView(root, android.widget.FrameLayout.LayoutParams(-1, -2))
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         brand.addView(label("MARISYN", 16f, lime, true).apply { letterSpacing = .18f }, LinearLayout.LayoutParams(0, -2, 1f))
         brand.addView(label("RUN CLUB  /  01", 10f, muted, true))
@@ -162,7 +162,7 @@ class MainActivity : Activity() {
     private fun metric(title: String, initial: String): Pair<LinearLayout, TextView> {
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(9), dp(11), dp(6), dp(10)); background = rounded(Color.rgb(37, 45, 40), 13) }
         box.addView(label(title, 9f, muted, true))
-        val value = label(initial, 17f, Color.WHITE, true).apply { setPadding(0, dp(6), 0, 0) }
+        val value = label(initial, 14f, Color.WHITE, true).apply { setPadding(0, dp(6), 0, 0) }
         box.addView(value)
         return Pair(box, value)
     }
