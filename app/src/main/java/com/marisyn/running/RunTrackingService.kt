@@ -36,6 +36,8 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
     private var paused = false
     private var steps = 0
     private var nextSplit = 1000.0
+    private var splitStartElapsed = 0L
+    private var lastStepAt = 0L
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
@@ -70,6 +72,8 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
         distance = 0.0
         steps = 0
         nextSplit = 1000.0
+        splitStartElapsed = 0L
+        lastStepAt = 0L
         points.clear()
         splitTimes.clear()
         lastLocation = null
@@ -102,6 +106,9 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
     private fun registerSensors() {
         val stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
         if (stepSensor != null) sensorManager.registerListener(this, stepSensor, SensorManager.SENSOR_DELAY_NORMAL)
+        else sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+        }
     }
 
     private fun pauseRun() {
@@ -138,7 +145,9 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
             if (segment in 2.0..60.0 && segment / seconds <= 8.0) {
                 distance += segment
                 while (distance >= nextSplit) {
-                    splitTimes.add("${(nextSplit / 1000.0).toInt()} km: ${formatPace(elapsed() - (splitTimes.size * 0L))}")
+                    val nowElapsed = elapsed()
+                    splitTimes.add("${(nextSplit / 1000.0).toInt()} km: ${formatSplitPace(nowElapsed - splitStartElapsed)}")
+                    splitStartElapsed = nowElapsed
                     nextSplit += 1000.0
                 }
             }
@@ -151,9 +160,8 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
         updateNotification(if (km > 0) String.format(Locale.getDefault(), "%.2f km • %.1f min/km", km, pace) else "GPS acquired • Run in progress")
     }
 
-    private fun formatPace(ms: Long): String {
-        if (distance <= 0.0) return "--:--"
-        val pace = (ms / 60000.0) / (distance / 1000.0)
+    private fun formatSplitPace(ms: Long): String {
+        val pace = ms / 60000.0
         val whole = pace.toInt()
         return String.format(Locale.getDefault(), "%d:%02d", whole, ((pace - whole) * 60).toInt())
     }
@@ -187,9 +195,18 @@ class RunTrackingService : Service(), LocationListener, SensorEventListener {
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
-        if (running && !paused && event?.sensor?.type == Sensor.TYPE_STEP_DETECTOR) {
+        if (!running || paused || event == null) return
+        if (event.sensor.type == Sensor.TYPE_STEP_DETECTOR) {
             steps += event.values.firstOrNull()?.toInt() ?: 1
             broadcast()
+        } else if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
+            val magnitude = kotlin.math.sqrt(event.values[0] * event.values[0] + event.values[1] * event.values[1] + event.values[2] * event.values[2])
+            val now = System.currentTimeMillis()
+            if (magnitude > 12.0f && now - lastStepAt > 300L) {
+                steps++
+                lastStepAt = now
+                broadcast()
+            }
         }
     }
 
