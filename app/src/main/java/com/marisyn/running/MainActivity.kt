@@ -180,6 +180,18 @@ class MainActivity : Activity() {
         card.addView(label(eyebrow, 9f, lime, true))
         card.addView(label(title, 17f, Color.WHITE, true).apply { setPadding(0, dp(5), 0, dp(5)) })
         card.addView(label(body, 12f, Color.rgb(213, 220, 214)))
+        val button = Button(this).apply {
+            text = if (eyebrow == "RUN SMART") "READ RUNNING TIPS" else "START GUIDED SESSION"
+            isAllCaps = false; textSize = 12f; setTextColor(bg); background = rounded(lime, 12); stateListAnimator = null
+            setOnClickListener {
+                when (eyebrow) {
+                    "BEFORE YOUR RUN" -> TrainingRoom.show(this@MainActivity, true)
+                    "AFTER YOUR RUN" -> TrainingRoom.show(this@MainActivity, false)
+                    else -> TrainingRoom.showTips(this@MainActivity)
+                }
+            }
+        }
+        card.addView(button, LinearLayout.LayoutParams(-1, dp(44)).apply { topMargin = dp(12) })
         root.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
     }
 
