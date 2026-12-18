@@ -16,7 +16,7 @@ data class SavedRun(
     val splits: String
 )
 
-data class RunStats(val count: Int, val totalDistance: Double, val totalDuration: Long, val bestPace: Double)
+data class RunStats(val count: Int, val totalDistance: Double, val totalDuration: Long, val bestPace: Double, val longestRun: Double)
 
 class RunDatabase(context: Context) : SQLiteOpenHelper(context, "marisyn_runs.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
@@ -47,9 +47,9 @@ class RunDatabase(context: Context) : SQLiteOpenHelper(context, "marisyn_runs.db
     }
 
     fun stats(): RunStats {
-        readableDatabase.rawQuery("SELECT COUNT(*),COALESCE(SUM(distance),0),COALESCE(SUM(duration),0),COALESCE(MIN(CASE WHEN distance >= 1 THEN pace END),0) FROM runs", null).use { c ->
+        readableDatabase.rawQuery("SELECT COUNT(*),COALESCE(SUM(distance),0),COALESCE(SUM(duration),0),COALESCE(MIN(CASE WHEN distance >= 1 THEN pace END),0),COALESCE(MAX(distance),0) FROM runs", null).use { c ->
             c.moveToFirst()
-            return RunStats(c.getInt(0), c.getDouble(1), c.getLong(2), c.getDouble(3))
+            return RunStats(c.getInt(0), c.getDouble(1), c.getLong(2), c.getDouble(3), c.getDouble(4))
         }
     }
 }
